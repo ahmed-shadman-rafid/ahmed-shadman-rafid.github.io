@@ -1,0 +1,26 @@
+# Ahmed Shadman Rafid — academic website
+
+Personal research website (TanStack Start + React + Tailwind), built as a static site for GitHub Pages.
+
+## Run locally
+
+```sh
+npm install        # first time only
+npm run dev -- --port 4810
+```
+
+Then open http://localhost:4810. The admin panel is at http://localhost:4810/admin_panel.html.
+
+## Where the content lives
+
+- `src/content/site.ts` — name, intro, positions, email, links, navigation
+- `src/content/data/*.json` — news, publications, ongoing work, projects, collaborations, research text (editable from the admin panel)
+- `src/content/experience.ts`, `education.ts`, `awards.ts` — experience, education & skills, awards
+- `public/Ahmed_Shadman_Rafid_CV.pdf` — the CV linked from the site
+- `public/profile.svg` — placeholder portrait; replace with a real photo (see `profile.photo` in `site.ts`)
+
+## Publishing
+
+Pushing to `main` on GitHub runs `.github/workflows/deploy.yml`, which builds the site and publishes it to the `gh-pages` branch. In the repository's Settings → Pages, choose "Deploy from a branch" → `gh-pages`.
+
+The admin panel saves edits straight to GitHub. On its first visit, enter the GitHub username, repository name, and a fine-grained access token with Contents read/write access to that repository.

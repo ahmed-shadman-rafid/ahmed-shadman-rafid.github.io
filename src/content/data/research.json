@@ -1,0 +1,65 @@
+{
+  "overview": [
+    "My research focuses on climate and environmental health epidemiology: how environmental exposures such as ambient temperature, water quality, and sanitation affect population health, and how health systems can anticipate and respond to these risks.",
+    "I bring together an environmental engineering background, training in applied statistics and data science, and more than five years of field research in Bangladesh funded by the World Bank, WHO, IGC, and JICA. My current Master's thesis, within the EU-funded TRIGGER project at the University of Oulu, uses time-stratified case-crossover designs and distributed lag non-linear models to study ambient temperature and cardiovascular hospitalisations across four European centres. I am seeking a funded PhD position in climate and environmental health epidemiology starting in 2027."
+  ],
+  "themes": [
+    {
+      "title": "Climate & Health",
+      "text": "How ambient temperature and climate variability shape health outcomes such as cardiovascular hospitalisations."
+    },
+    {
+      "title": "Environmental Epidemiology",
+      "text": "Case-crossover designs, distributed lag non-linear models, and meta-analysis for environmental exposures."
+    },
+    {
+      "title": "Health Systems & Quality of Care",
+      "text": "Assessing health-system performance, quality improvement, and blood transfusion services."
+    },
+    {
+      "title": "Water, Sanitation & Environment",
+      "text": "Water quality, industrial pollution, waste management, and sanitation behaviour."
+    },
+    {
+      "title": "Health Data Science",
+      "text": "Statistical modelling and machine learning for health and climate data, using R, Stata, and Python."
+    }
+  ],
+  "questions": [
+    {
+      "n": "01",
+      "title": "Temperature and cardiovascular health",
+      "question": "How does ambient temperature affect the risk of cardiovascular hospitalisation, and how do these effects unfold over the following days?",
+      "note": "Studied in my Master's thesis (EU TRIGGER project) with time-stratified case-crossover designs and distributed lag non-linear models across four European centres."
+    },
+    {
+      "n": "02",
+      "title": "Who is most vulnerable",
+      "question": "How do socioeconomic factors modify the health effects of environmental exposures?",
+      "note": "Examined through effect-modification analyses and random-effects meta-analysis in the TRIGGER thesis."
+    },
+    {
+      "n": "03",
+      "title": "From climate data to health action",
+      "question": "How can routinely collected weather and disease data be turned into tools that help health teams act early?",
+      "note": "Explored by building a climate-health risk tool from weekly data across 36 sites in Bangladesh, combining rule-based scoring with machine-learning urgency prediction."
+    },
+    {
+      "n": "04",
+      "title": "Environment, sanitation & health systems",
+      "question": "How do water quality, sanitation behaviour, and health-system quality shape population health in low-resource settings?",
+      "note": "Grounded in field research in Bangladesh funded by the World Bank, WHO, IGC, and JICA, including a randomised controlled trial on household waste disposal."
+    }
+  ],
+  "contexts": [
+    "Climate and health",
+    "Ambient temperature",
+    "Cardiovascular disease",
+    "Water quality and pollution",
+    "Sanitation and waste management",
+    "Health systems and quality of care",
+    "Blood transfusion services",
+    "Agri-food systems",
+    "Bangladesh and Europe"
+  ]
+}

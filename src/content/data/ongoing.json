@@ -1,0 +1,13 @@
+[
+  {
+    "id": "trigger-temperature-cvd",
+    "title": "Ambient Temperature and Cardiovascular Hospitalisations in Four European Centres (CrossCLAVIS)",
+    "authors": ["Ahmed Shadman Rafid"],
+    "authorNote": "Supervisors: Dr Anna Pulakka and Dr Warner van Kersen",
+    "stage": "preparation",
+    "status": "Ongoing work",
+    "venue": "Master's thesis, University of Oulu (EU-funded TRIGGER project), Aug 2026 – present",
+    "area": "Climate & Health · Environmental Epidemiology",
+    "description": "Estimates short-term associations between ambient temperature and cardiovascular hospitalisations using a time-stratified case-crossover design, conditional logistic regression, and distributed lag non-linear models (DLNM), pooled with random-effects meta-analysis, and examines effect modification by socioeconomic factors."
+  }
+]

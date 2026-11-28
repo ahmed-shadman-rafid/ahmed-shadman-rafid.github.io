@@ -1,0 +1,32 @@
+[
+  {
+    "id": "rooftop-rainwater-icace-2020",
+    "title": "Sensor-Based Automated Rooftop Rainwater Collection System for Residential Use and Rainwater Quality Assessment of Dhaka City",
+    "authors": ["M.A. Khaled", "M.M.T. Mukarram", "A. Ashraf", "A. Islam", "A.S. Rafid", "M. Rahman"],
+    "year": 2020,
+    "venue": "Proceedings of the 5th International Conference on Advances in Civil Engineering (ICACE-2020), CUET, Chattogram, Bangladesh, Volume 5",
+    "venueShort": "ICACE 2020",
+    "type": "Conference",
+    "status": "Published",
+    "area": "Water Resources · Environmental Engineering",
+    "selected": true
+  },
+  {
+    "id": "dhaleshwari-water-quality-iccc-2019",
+    "title": "A Brief Assessment of Water Quality of Dhaleshwari River",
+    "authors": [
+      "A.S. Rafid",
+      "M.T.U. Rahman",
+      "Md. Mottaleb Hosen Palash",
+      "A. K. M. Atique Ullah",
+      "Shamshad Begum Quraishi"
+    ],
+    "year": 2019,
+    "venue": "ICCC, December 2019",
+    "venueShort": "ICCC 2019",
+    "type": "Conference",
+    "status": "Published",
+    "area": "Environmental Health · Water Quality",
+    "selected": true
+  }
+]

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "trigger-thesis",
+    "title": "Ambient temperature and cardiovascular hospitalisations across Europe",
+    "area": "Climate & Health · Environmental Epidemiology",
+    "description": "Master's thesis within the EU-funded TRIGGER project (CrossCLAVIS), studying how ambient temperature relates to cardiovascular hospitalisations in four European centres, and whether socioeconomic factors modify these effects.",
+    "role": "Master's thesis researcher; supervised by Dr Anna Pulakka and Dr Warner van Kersen.",
+    "methodology": "Time-stratified case-crossover design, conditional logistic regression, distributed lag non-linear models (DLNM), random-effects meta-analysis.",
+    "outcome": "In progress (Aug 2026 – present), University of Oulu.",
+    "outcomeStatus": "Ongoing",
+    "href": "/ongoing",
+    "selected": true
+  },
+  {
+    "id": "climate-health-risk-tool",
+    "title": "A climate-health risk tool for 36 sites in Bangladesh",
+    "area": "Climate & Health · Health Data Science",
+    "description": "A risk tool built from weekly weather and disease data across 36 sites, combining rule-based scoring with machine-learning urgency prediction to help a health team prioritise action.",
+    "role": "Trainee, Climate and Health, Friendship NGO (University of Oulu traineeship grant).",
+    "methodology": "Rule-based risk scoring and machine-learning urgency prediction on weekly weather and disease data.",
+    "outcome": "Completed in Aug 2026; the health team plans to implement it.",
+    "outcomeStatus": "Completed",
+    "href": "/research#experience",
+    "selected": true
+  },
+  {
+    "id": "health-system-assessment",
+    "title": "Health system assessment for system-level quality improvement",
+    "area": "Health Systems · Quality of Care",
+    "description": "World Bank-funded assessment of health-system quality at BRAC James P Grant School of Public Health, BRAC University.",
+    "role": "Led the data analysis team and maintained donor communication.",
+    "methodology": "Large-scale health data management and analysis in Stata and R; automated data-collection workflows.",
+    "outcome": "World Bank project, 2023 – 2025.",
+    "outcomeStatus": "Completed",
+    "href": "/research#experience",
+    "selected": true
+  },
+  {
+    "id": "blood-transfusion-services",
+    "title": "Assessment of blood transfusion services",
+    "area": "Health Systems · Blood Safety",
+    "description": "WHO-funded assessment of blood transfusion services, carried out with the Directorate General of Health Services (DGHS).",
+    "role": "Designed research protocols, indicators and study tools; focal point for communication with DGHS and WHO.",
+    "methodology": "Primary and secondary data collection.",
+    "outcome": "WHO project, BRAC James P Grant School of Public Health.",
+    "outcomeStatus": "Completed",
+    "href": "/research#experience"
+  },
+  {
+    "id": "waste-management-rct",
+    "title": "Household waste-disposal behaviour: a randomised controlled trial",
+    "area": "Environmental Health · Sanitation",
+    "description": "IGC-funded trial testing approaches to improve household waste disposal, with technical input on environmental sanitation, waste management, and community mobilisation.",
+    "role": "Research Officer; project planning, budgeting, and reporting.",
+    "methodology": "Randomised controlled trial.",
+    "outcome": "IGC project, NGO Forum for Public Health, 2021 – 2023.",
+    "outcomeStatus": "Completed",
+    "href": "/research#experience"
+  },
+  {
+    "id": "tafssa-survey",
+    "title": "Transforming Agri-Food Systems in South Asia (TAFSSA) survey",
+    "area": "Food Systems · Environment",
+    "description": "Collection of agricultural, environmental, and socioeconomic data for the IFPRI/IWMI TAFSSA initiative.",
+    "role": "Contributed to tool development and data quality assurance.",
+    "methodology": "Household survey.",
+    "outcome": "IFPRI/IWMI project, NGO Forum for Public Health.",
+    "outcomeStatus": "Completed",
+    "href": "/research#experience"
+  },
+  {
+    "id": "dhaleshwari-river",
+    "title": "Industrial pollution and the water quality of the Dhaleshwari River",
+    "area": "Environmental Engineering · Water Quality",
+    "description": "Assessment of how industrial pollution affects water quality in the Dhaleshwari River near Dhaka.",
+    "role": "B.Sc. thesis; lead author of the resulting paper.",
+    "methodology": "Water-quality sampling and analysis.",
+    "outcome": "B.Sc. thesis at MIST (2018); paper published at ICCC 2019.",
+    "outcomeStatus": "Published",
+    "href": "/publications"
+  }
+]
