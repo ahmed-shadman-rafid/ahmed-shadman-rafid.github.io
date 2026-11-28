@@ -3,6 +3,7 @@
  * Edit this file to update your name, tagline, positions, and contact links.
  * Leave a URL as an empty string ("") to hide that link everywhere.
  */
+import profileData from "./data/profile.json";
 
 export const profile = {
   name: "Ahmed Shadman Rafid",
@@ -25,8 +26,8 @@ export const profile = {
   ],
   location: "Oulu, Finland",
   email: "shadman.rafid@student.oulu.fi",
-  /** Put a square photo at public/profile.jpg and change this to "/profile.jpg". */
-  photo: "/profile.svg",
+  /** Set from the admin panel (Profile photo page), stored in data/profile.json. */
+  photo: profileData.photo,
   photoAlt: "Portrait of Ahmed Shadman Rafid",
   /** Replace the PDF from the admin panel (CV page); the file name stays the same. */
   cvUrl: "/Ahmed_Shadman_Rafid_CV.pdf",

@@ -21,7 +21,8 @@ Then open http://localhost:4810. The admin panel is at http://localhost:4810/adm
 - `src/content/data/*.json` — news, publications, ongoing work, projects, collaborations, research text (editable from the admin panel)
 - `src/content/experience.ts`, `education.ts`, `awards.ts` — experience, education & skills, awards
 - `public/Ahmed_Shadman_Rafid_CV.pdf` — the CV linked from the site
-- `public/profile.svg` — placeholder portrait; replace with a real photo (see `profile.photo` in `site.ts`)
+- `public/profile.jpg` + `src/content/data/profile.json` — the profile photo, uploaded from the admin panel's "Profile photo" page (until then `public/profile.svg` is shown as a placeholder)
+- `public/admin-auth.json` — the admin login (a salted PBKDF2 hash, never the password itself), set from the admin panel's Settings page. Delete this file in the repository to reset a forgotten login.
 
 ## Publishing
 

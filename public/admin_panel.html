@@ -29,7 +29,22 @@
   </style>
 </head>
 <body class="antialiased text-gray-800">
-  <div class="flex min-h-screen flex-col md:flex-row">
+  <!-- Login screen: shown first when an admin login has been set (see "Admin login" below) -->
+  <div id="login" class="hidden min-h-screen flex items-center justify-center p-4">
+    <form id="loginForm" class="w-full max-w-sm bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4">
+      <div>
+        <h1 class="text-xl font-semibold text-gray-900">Site Admin</h1>
+        <p class="text-sm text-gray-500 mt-1">Log in to edit the website.</p>
+      </div>
+      <label class="block"><span class="block text-sm font-medium mb-1">Username</span><input class="inp" name="username" autocomplete="username" required></label>
+      <label class="block"><span class="block text-sm font-medium mb-1">Password</span><input class="inp" type="password" name="password" autocomplete="current-password" required></label>
+      <p id="loginError" class="hidden text-sm text-red-700" role="alert"></p>
+      <button type="submit" class="btn btn-dark w-full justify-center">Log in</button>
+      <p class="text-center"><a href="/" class="text-sm text-gray-500 hover:text-gray-900">← Back to the website</a></p>
+    </form>
+  </div>
+
+  <div id="app" class="hidden flex min-h-screen flex-col md:flex-row">
     <!-- Sidebar -->
     <aside class="bg-gray-900 text-white md:w-64 md:shrink-0 md:h-screen md:sticky md:top-0 flex flex-col">
       <div class="p-4 md:p-6 border-b border-gray-800">
@@ -37,8 +52,9 @@
         <p class="text-xs text-gray-400 mt-1">Edit your website content</p>
       </div>
       <nav id="nav" class="flex md:flex-col gap-1 p-3 md:p-4 overflow-x-auto md:overflow-y-auto md:flex-1 text-sm"></nav>
-      <div class="hidden md:block p-4 border-t border-gray-800">
+      <div class="hidden md:flex items-center justify-between gap-3 p-4 border-t border-gray-800">
         <a href="/" class="text-sm text-gray-400 hover:text-white">← Back to live site</a>
+        <button type="button" data-act="logout" class="auth-only hidden text-sm text-gray-400 hover:text-white">Log out</button>
       </div>
     </aside>
 
@@ -389,7 +405,7 @@ function renderNav() {
     html += navItem(c.id, c.label, isDirty(c.file) && JSON.stringify(getList(c)) !== JSON.stringify(origList(c)));
   }
   html += `<p class="hidden md:block px-4 pt-4 pb-1 text-[11px] uppercase tracking-wider text-gray-500">Insights</p>` + navItem("visitors", "Visitors", false);
-  html += `<p class="hidden md:block px-4 pt-4 pb-1 text-[11px] uppercase tracking-wider text-gray-500">Files</p>` + navItem("cv", "CV (PDF)", false);
+  html += `<p class="hidden md:block px-4 pt-4 pb-1 text-[11px] uppercase tracking-wider text-gray-500">Files</p>` + navItem("cv", "CV (PDF)", false) + navItem("photo", "Profile photo", false);
   html += `<div class="md:mt-auto md:pt-4"></div>` + navItem("settings", "⚙ Settings", false);
   $("#nav").innerHTML = html;
 }
@@ -434,6 +450,7 @@ function renderView() {
   const v = $("#view");
   if (S.view === "settings") { v.innerHTML = settingsHTML(); return; }
   if (S.view === "cv") { v.innerHTML = cvHTML(); return; }
+  if (S.view === "photo") { v.innerHTML = photoHTML(); const c = $("#photoPreview"); if (c && PHOTO.img) drawPhoto(c); return; }
   if (S.view === "visitors") { v.innerHTML = visitorsHTML(); if (!GC.data && !GC.loading && !GC.error && S.cfg.gcCode && S.cfg.gcToken) loadVisitors(); return; }
   const col = byId[S.view];
   const header = `<div class="flex flex-wrap items-start justify-between gap-4 mb-6">
@@ -538,6 +555,261 @@ async function uploadCv() {
     toast(e.message, "error");
   } finally {
     S.cvBusy = false;
+    renderView();
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Profile photo                                                     */
+/* ------------------------------------------------------------------ */
+
+// Uploads are cropped to a square in the browser and saved as public/profile.jpg.
+// The site reads the photo path from src/content/data/profile.json (see src/content/site.ts);
+// the ?v= stamp makes browsers fetch the new photo instead of a cached old one.
+const PHOTO_REPO_PATH = "public/profile.jpg";
+const PHOTO_JSON = "src/content/data/profile.json";
+const PHOTO_SIZE = 800;
+const PHOTO_MAX_MB = 15;
+const PHOTO = { img: null, url: "", name: "", pos: 0, busy: false, uploaded: false };
+
+function photoHTML() {
+  const p = PHOTO;
+  const w = p.img ? p.img.naturalWidth : 0, h = p.img ? p.img.naturalHeight : 0;
+  return `<h2 class="text-2xl font-semibold text-gray-900">Profile photo</h2>
+  <p class="text-sm text-gray-500 mt-1 mb-6 max-w-2xl">Shown at the top of the homepage. Photos are cropped to a square and resized automatically.</p>
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-5">
+    <div class="flex flex-wrap gap-8">
+      <figure>
+        <figcaption class="text-sm font-medium text-gray-900 mb-2">Current photo</figcaption>
+        <img src="/profile.jpg?t=${Date.now()}" onerror="this.onerror=null;this.src='/profile.svg'" alt="Current profile photo" class="size-40 rounded-md border object-cover object-top bg-gray-100">
+      </figure>
+      ${p.img ? `<figure>
+        <figcaption class="text-sm font-medium text-gray-900 mb-2">${p.uploaded ? "Uploaded ✓" : "New photo (preview)"}</figcaption>
+        <canvas id="photoPreview" class="size-40 rounded-md border" role="img" aria-label="Preview of the new photo"></canvas>
+      </figure>` : ""}
+    </div>
+    ${p.img && w !== h ? `<label class="block max-w-sm">
+      <span class="block text-sm font-medium text-gray-700 mb-1">Adjust the crop (${h > w ? "top ↔ bottom" : "left ↔ right"})</span>
+      <input id="photoPos" type="range" min="0" max="100" value="${p.pos}" class="w-full" ${p.busy ? "disabled" : ""}>
+    </label>` : ""}
+    <hr>
+    <label class="block">
+      <span class="block text-sm font-medium text-gray-700 mb-1">${p.img ? "Choose a different photo" : "Choose a photo"}</span>
+      <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-4 file:py-2 file:text-sm file:font-semibold hover:file:bg-gray-200" ${p.busy ? "disabled" : ""}>
+      <span class="block text-xs text-gray-500 mt-1">JPG, PNG or WebP, up to ${PHOTO_MAX_MB} MB.${p.name ? ` Selected: “${esc(p.name)}”.` : ""}</span>
+    </label>
+    <div class="flex justify-end">
+      <button class="btn btn-green" data-act="photo-upload" ${!p.img || p.busy ? "disabled" : ""}>${p.busy ? "Uploading…" : "Upload and publish"}</button>
+    </div>
+  </div>
+  <p class="mt-4 text-xs text-gray-400">This publishes right away (separately from other unpublished edits). The new photo is live in about 2 minutes.</p>`;
+}
+
+// Square crop along the long side: pos 0 = top/left, 100 = bottom/right.
+function drawPhoto(canvas) {
+  const img = PHOTO.img;
+  const w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w, h);
+  const t = PHOTO.pos / 100;
+  const out = Math.min(PHOTO_SIZE, side);
+  canvas.width = out;
+  canvas.height = out;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; // transparent PNGs get a white background
+  ctx.fillRect(0, 0, out, out);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, (w - side) * t, (h - side) * t, side, side, 0, 0, out, out);
+}
+
+async function choosePhoto(file) {
+  if (!file) return;
+  if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) { toast("Choose a JPG, PNG or WebP image.", "error"); return; }
+  if (file.size > PHOTO_MAX_MB * 1024 * 1024) { toast(`That image is larger than ${PHOTO_MAX_MB} MB.`, "error"); return; }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error("That image couldn't be opened. Try a JPG or PNG."));
+      i.src = url;
+    });
+    if (PHOTO.url) URL.revokeObjectURL(PHOTO.url);
+    Object.assign(PHOTO, { img, url, name: file.name, uploaded: false, pos: img.naturalHeight > img.naturalWidth ? 0 : 50 });
+    renderView();
+  } catch (e) {
+    URL.revokeObjectURL(url);
+    toast(e.message, "error");
+  }
+}
+
+async function uploadPhoto() {
+  if (!PHOTO.img) { toast("Choose a photo first.", "error"); return; }
+  if (!S.cfg.token) { toast("Add your GitHub token in Settings first.", "error"); S.view = "settings"; render(); return; }
+  if (!confirm("Replace the profile photo on your website with this one?")) return;
+  PHOTO.busy = true;
+  renderView();
+  try {
+    const canvas = document.createElement("canvas");
+    drawPhoto(canvas);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+    if (!blob) throw new Error("Couldn't prepare the image. Try another photo.");
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const shaOf = async (p) => {
+      try { return (await gh(`/contents/${p}?ref=${encodeURIComponent(S.cfg.branch)}`)).sha; }
+      catch (e) { if (e.status !== 404) throw e; } // 404 = file doesn't exist yet
+    };
+    await gh(`/contents/${PHOTO_REPO_PATH}`, {
+      method: "PUT",
+      body: JSON.stringify({ message: `Admin: update profile photo (${PHOTO.name})`, content: bytesToB64(bytes), sha: await shaOf(PHOTO_REPO_PATH), branch: S.cfg.branch }),
+    });
+    const json = JSON.stringify({ photo: `/profile.jpg?v=${Date.now()}` }, null, 2) + "\n";
+    await gh(`/contents/${PHOTO_JSON}`, {
+      method: "PUT",
+      body: JSON.stringify({ message: "Admin: show the new profile photo", content: b64encode(json), sha: await shaOf(PHOTO_JSON), branch: S.cfg.branch }),
+    });
+    PHOTO.uploaded = true;
+    toast("Photo uploaded! It will be live in about 2 minutes.");
+    watchDeploy(Date.now());
+  } catch (e) {
+    toast(e.message, "error");
+  } finally {
+    PHOTO.busy = false;
+    renderView();
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Admin login                                                       */
+/* ------------------------------------------------------------------ */
+
+// A username + password is checked in this page against a salted PBKDF2 hash
+// published at /admin-auth.json. It keeps visitors out of the admin screens.
+// Publishing still needs the GitHub token, which is never put on the website.
+const AUTH_REPO_PATH = "public/admin-auth.json";
+const AUTH_SITE_PATH = "/admin-auth.json";
+const AUTH_SESSION_KEY = "site-admin-session";
+const AUTH_ITERATIONS = 600000;
+const AUTH = { config: null }; // { v, salt, iterations, hash } when a login is set
+
+function b64ToBytes(b64) { return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); }
+
+async function authHash(username, password, saltBytes, iterations) {
+  const material = new TextEncoder().encode(username.trim().toLowerCase() + "\n" + password);
+  const key = await crypto.subtle.importKey("raw", material, "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: saltBytes, iterations }, key, 256);
+  return bytesToB64(new Uint8Array(bits));
+}
+
+// null = no login set. Throws only when the check itself fails (e.g. offline).
+async function loadAuthConfig() {
+  const r = await fetch(`${AUTH_SITE_PATH}?t=${Date.now()}`, { cache: "no-store" });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  let j = null;
+  try { j = await r.json(); } catch { return null; } // not JSON = the file doesn't exist
+  return j && j.salt && j.hash && j.iterations ? j : null;
+}
+
+function hasSession() { try { return !!AUTH.config && sessionStorage.getItem(AUTH_SESSION_KEY) === AUTH.config.hash; } catch { return false; } }
+function setSession(hash) { try { sessionStorage.setItem(AUTH_SESSION_KEY, hash); } catch {} }
+function clearSession() { try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch {} }
+function syncAuthUi() { document.querySelectorAll(".auth-only").forEach((el) => el.classList.toggle("hidden", !AUTH.config)); }
+
+function showLogin(message) {
+  $("#app").classList.add("hidden");
+  $("#login").classList.remove("hidden");
+  const err = $("#loginError");
+  err.textContent = message || "";
+  err.classList.toggle("hidden", !message);
+  $("#loginForm [name=username]").focus();
+}
+
+let appStarted = false;
+function startApp() {
+  $("#login").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  syncAuthUi();
+  if (appStarted) return;
+  appStarted = true;
+  // Without a token GitHub allows only 60 requests/hour, so don't load until one is saved.
+  if (S.cfg.token) loadAll();
+  else { S.view = "settings"; S.loadError = "Add your GitHub token in Settings to load your content."; render(); }
+}
+
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const fd = new FormData(form);
+  const btn = form.querySelector("button[type=submit]");
+  btn.disabled = true;
+  btn.textContent = "Checking…";
+  try {
+    const c = AUTH.config;
+    const h = await authHash(String(fd.get("username") || ""), String(fd.get("password") || ""), b64ToBytes(c.salt), c.iterations);
+    if (h === c.hash) {
+      setSession(c.hash);
+      form.reset();
+      startApp();
+    } else {
+      form.elements.password.value = "";
+      showLogin("Wrong username or password.");
+    }
+  } catch (err) {
+    showLogin("This browser can't check the login: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Log in";
+  }
+});
+
+function authCardHTML() {
+  const on = !!AUTH.config;
+  return `<form id="authForm" class="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4">
+    <div>
+      <h3 class="font-semibold text-gray-900">Admin login</h3>
+      <p class="text-sm text-gray-500 mt-1">${on
+        ? "On: a username and password are needed to open this page. To change them, enter new ones below."
+        : "<b class='text-amber-700'>Not set yet.</b> Set a username and password so only you can open this page."}</p>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-4">
+      <label class="block"><span class="block text-sm font-medium mb-1">Username</span><input class="inp" name="username" autocomplete="username" required></label>
+      <label class="block"><span class="block text-sm font-medium mb-1">${on ? "New password" : "Password"}</span><input class="inp" type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+      <label class="block"><span class="block text-sm font-medium mb-1">Repeat password</span><input class="inp" type="password" name="password2" autocomplete="new-password" minlength="8" required></label>
+    </div>
+    <p class="text-xs text-gray-500">At least 8 characters; use one you don't use anywhere else. If you ever forget it, delete <code>${AUTH_REPO_PATH}</code> in the GitHub repository and set a new one here.</p>
+    <div class="flex flex-wrap gap-2 justify-end">
+      ${on ? `<button type="button" class="btn btn-light" data-act="logout">Log out</button>` : ""}
+      <button type="submit" class="btn btn-dark" ${S.authBusy ? "disabled" : ""}>${S.authBusy ? "Saving…" : on ? "Change login" : "Set login"}</button>
+    </div>
+  </form>`;
+}
+
+async function saveLogin(form) {
+  if (!S.cfg.token) { toast("Add your GitHub token above first: the login is saved to your repository.", "error"); return; }
+  const fd = new FormData(form);
+  const username = String(fd.get("username") || "").trim();
+  const pw = String(fd.get("password") || "");
+  if (pw !== String(fd.get("password2") || "")) { toast("The two passwords don't match.", "error"); return; }
+  if (!username || pw.length < 8) { toast("Enter a username and a password of at least 8 characters.", "error"); return; }
+  S.authBusy = true;
+  renderView();
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const config = { v: 1, salt: bytesToB64(salt), iterations: AUTH_ITERATIONS, hash: await authHash(username, pw, salt, AUTH_ITERATIONS) };
+    let sha;
+    try { sha = (await gh(`/contents/${AUTH_REPO_PATH}?ref=${encodeURIComponent(S.cfg.branch)}`)).sha; } catch (e) { if (e.status !== 404) throw e; }
+    await gh(`/contents/${AUTH_REPO_PATH}`, {
+      method: "PUT",
+      body: JSON.stringify({ message: "Admin: update admin login", content: b64encode(JSON.stringify(config, null, 2) + "\n"), sha, branch: S.cfg.branch }),
+    });
+    AUTH.config = config;
+    setSession(config.hash);
+    syncAuthUi();
+    toast("Login saved. It takes effect once the site updates (about 2 minutes).");
+    watchDeploy(Date.now());
+  } catch (e) {
+    toast(e.message, "error");
+  } finally {
+    S.authBusy = false;
     renderView();
   }
 }
@@ -742,24 +1014,26 @@ function settingsHTML() {
   return `<h2 class="text-2xl font-semibold text-gray-900 mb-6">Settings</h2>
   <form id="settingsForm" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4">
     <div class="grid sm:grid-cols-3 gap-4">
-      <label class="block"><span class="block text-sm font-medium mb-1">GitHub username</span><input class="inp" name="owner" value="${esc(c.owner)}" required></label>
+      <label class="block"><span class="block text-sm font-medium mb-1">GitHub account or organization</span><input class="inp" name="owner" value="${esc(c.owner)}" required></label>
       <label class="block"><span class="block text-sm font-medium mb-1">Repository</span><input class="inp" name="repo" value="${esc(c.repo)}" required></label>
       <label class="block"><span class="block text-sm font-medium mb-1">Branch</span><input class="inp" name="branch" value="${esc(c.branch)}" required></label>
     </div>
     <label class="block"><span class="block text-sm font-medium mb-1">GitHub access token</span>
       <input class="inp font-mono" type="password" name="token" value="${esc(c.token)}" placeholder="github_pat_…" autocomplete="off">
-      <span class="block text-xs text-gray-500 mt-1">Saved only in this browser. Anyone can open this page, but nobody can change your site without this token.</span></label>
+      <span class="block text-xs text-gray-500 mt-1">Saved only in this browser. Nobody can change your site without this token.</span></label>
     <div class="flex flex-wrap gap-2 justify-end">
       <button type="button" class="btn btn-light" data-act="forget">Forget token</button>
       <button type="button" class="btn btn-light" data-act="test">Test connection</button>
       <button type="submit" class="btn btn-dark">Save settings</button>
     </div>
   </form>
+  ${authCardHTML()}
   <div class="mt-6 bg-white rounded-lg border border-gray-200 p-6 text-sm leading-relaxed">
     <h3 class="font-semibold mb-2">How to get a token (one time)</h3>
     <ol class="list-decimal pl-5 space-y-1 text-gray-700">
       <li>Open <a class="text-blue-700 underline" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">GitHub → New fine-grained token</a>.</li>
       <li>Name it “Site admin” and pick an expiration.</li>
+      <li><b>Resource owner</b>: <code>${esc(c.owner)}</code>.</li>
       <li><b>Repository access</b>: “Only select repositories” → <code>${esc(c.repo)}</code>.</li>
       <li><b>Permissions</b> → Repository permissions → <b>Contents: Read and write</b>.</li>
       <li>Generate, copy the token, paste it above and save.</li>
@@ -946,6 +1220,8 @@ document.addEventListener("click", (e) => {
     case "forget": S.cfg.token = ""; saveCfg(); render(); toast("Token removed from this browser."); break;
     case "test": testConnection(); break;
     case "cv-upload": uploadCv(); break;
+    case "photo-upload": uploadPhoto(); break;
+    case "logout": clearSession(); location.reload(); break;
     case "gc-range": GC.days = Number(b.dataset.days); GC.data = null; loadVisitors(); break;
     case "gc-refresh": GC.data = null; loadVisitors(); break;
     case "gc-skip": setSkipOwnVisits(!skippingOwnVisits()); renderView(); break;
@@ -955,6 +1231,7 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("submit", (e) => {
+  if (e.target.id === "authForm") { e.preventDefault(); saveLogin(e.target); return; }
   if (e.target.id === "gcForm") {
     e.preventDefault();
     const fd = new FormData(e.target);
@@ -1087,9 +1364,27 @@ window.addEventListener("beforeunload", (e) => {
   if (dirtyFiles().length) { e.preventDefault(); e.returnValue = ""; }
 });
 
-// Without a token GitHub allows only 60 requests/hour, so don't load until one is saved.
-if (S.cfg.token) loadAll();
-else { S.view = "settings"; S.loadError = "Add your GitHub token in Settings to load your content."; render(); }
+// Profile photo: file picker and crop slider.
+document.addEventListener("change", (e) => { if (e.target.id === "photoFile") choosePhoto(e.target.files[0]); });
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "photoPos" || !PHOTO.img) return;
+  PHOTO.pos = Number(e.target.value);
+  const c = $("#photoPreview");
+  if (c) drawPhoto(c);
+});
+
+// Ask for the admin login first (when one is set), then start.
+(async function boot() {
+  try {
+    AUTH.config = await loadAuthConfig();
+  } catch {
+    showLogin("Couldn't check the admin login. Check your internet connection and refresh the page.");
+    $("#loginForm button[type=submit]").disabled = true;
+    return;
+  }
+  if (!AUTH.config || hasSession()) startApp();
+  else showLogin();
+})();
 </script>
 </body>
 </html>
