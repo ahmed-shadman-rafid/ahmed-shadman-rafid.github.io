@@ -2,6 +2,10 @@
 
 Personal research website (TanStack Start + React + Tailwind), built as a static site for GitHub Pages.
 
+- Live site: https://ahmed-shadman-rafid.github.io
+- Admin panel: https://ahmed-shadman-rafid.github.io/admin_panel.html
+- Repository: https://github.com/ahmed-shadman-rafid/ahmed-shadman-rafid.github.io
+
 ## Run locally
 
 ```sh
@@ -23,4 +27,4 @@ Then open http://localhost:4810. The admin panel is at http://localhost:4810/adm
 
 Pushing to `main` on GitHub runs `.github/workflows/deploy.yml`, which builds the site and publishes it to the `gh-pages` branch. In the repository's Settings → Pages, choose "Deploy from a branch" → `gh-pages`.
 
-The admin panel saves edits straight to GitHub. On its first visit, enter the GitHub username, repository name, and a fine-grained access token with Contents read/write access to that repository.
+The admin panel saves edits straight to GitHub. On its first visit, paste a fine-grained access token (resource owner: `ahmed-shadman-rafid`, only this repository, Contents: read and write) into Settings.
