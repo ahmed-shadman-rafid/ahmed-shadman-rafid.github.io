@@ -37,7 +37,9 @@
         <p class="text-sm text-gray-500 mt-1">Log in to edit the website.</p>
       </div>
       <label class="block"><span class="block text-sm font-medium mb-1">Username</span><input class="inp" name="username" autocomplete="username" required></label>
-      <label class="block"><span class="block text-sm font-medium mb-1">Password</span><input class="inp" type="password" name="password" autocomplete="current-password" required></label>
+      <div><label for="loginPw" class="block text-sm font-medium mb-1">Password</label>
+        <div class="relative"><input id="loginPw" class="inp" type="password" name="password" autocomplete="current-password" required style="padding-right:4.25rem">
+          <button type="button" data-act="toggle-pw" aria-controls="loginPw" aria-pressed="false" aria-label="Show password" class="absolute inset-y-0 right-0 px-3 text-sm font-medium text-gray-500 hover:text-gray-900">Show</button></div></div>
       <p id="loginError" class="hidden text-sm text-red-700" role="alert"></p>
       <button type="submit" class="btn btn-dark w-full justify-center">Log in</button>
       <p class="text-center"><a href="/" class="text-sm text-gray-500 hover:text-gray-900">← Back to the website</a></p>
@@ -761,6 +763,15 @@ $("#loginForm").addEventListener("submit", async (e) => {
   }
 });
 
+// A password box with a Show/Hide button (handled by the "toggle-pw" click action).
+let pwSeq = 0;
+function pwField(label, attrs) {
+  const id = "pw" + ++pwSeq;
+  return `<div><label for="${id}" class="block text-sm font-medium mb-1">${esc(label)}</label>
+    <div class="relative"><input id="${id}" type="password" ${attrs} style="padding-right:4.25rem">
+      <button type="button" data-act="toggle-pw" aria-controls="${id}" aria-pressed="false" aria-label="Show ${esc(label.toLowerCase())}" class="absolute inset-y-0 right-0 px-3 text-sm font-medium text-gray-500 hover:text-gray-900">Show</button></div></div>`;
+}
+
 function authCardHTML() {
   const on = !!AUTH.config;
   return `<form id="authForm" class="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4">
@@ -772,8 +783,8 @@ function authCardHTML() {
     </div>
     <div class="grid sm:grid-cols-3 gap-4">
       <label class="block"><span class="block text-sm font-medium mb-1">Username</span><input class="inp" name="username" autocomplete="username" required></label>
-      <label class="block"><span class="block text-sm font-medium mb-1">${on ? "New password" : "Password"}</span><input class="inp" type="password" name="password" autocomplete="new-password" minlength="8" required></label>
-      <label class="block"><span class="block text-sm font-medium mb-1">Repeat password</span><input class="inp" type="password" name="password2" autocomplete="new-password" minlength="8" required></label>
+      ${pwField(on ? "New password" : "Password", `class="inp" name="password" autocomplete="new-password" minlength="8" required`)}
+      ${pwField("Repeat password", `class="inp" name="password2" autocomplete="new-password" minlength="8" required`)}
     </div>
     <p class="text-xs text-gray-500">At least 8 characters; use one you don't use anywhere else. If you ever forget it, delete <code>${AUTH_REPO_PATH}</code> in the GitHub repository and set a new one here.</p>
     <div class="flex flex-wrap gap-2 justify-end">
@@ -1018,9 +1029,8 @@ function settingsHTML() {
       <label class="block"><span class="block text-sm font-medium mb-1">Repository</span><input class="inp" name="repo" value="${esc(c.repo)}" required></label>
       <label class="block"><span class="block text-sm font-medium mb-1">Branch</span><input class="inp" name="branch" value="${esc(c.branch)}" required></label>
     </div>
-    <label class="block"><span class="block text-sm font-medium mb-1">GitHub access token</span>
-      <input class="inp font-mono" type="password" name="token" value="${esc(c.token)}" placeholder="github_pat_…" autocomplete="off">
-      <span class="block text-xs text-gray-500 mt-1">Saved only in this browser. Nobody can change your site without this token.</span></label>
+    <div>${pwField("GitHub access token", `class="inp font-mono" name="token" value="${esc(c.token)}" placeholder="github_pat_…" autocomplete="off"`)}
+      <span class="block text-xs text-gray-500 mt-1">Saved only in this browser. Nobody can change your site without this token.</span></div>
     <div class="flex flex-wrap gap-2 justify-end">
       <button type="button" class="btn btn-light" data-act="forget">Forget token</button>
       <button type="button" class="btn btn-light" data-act="test">Test connection</button>
@@ -1222,6 +1232,17 @@ document.addEventListener("click", (e) => {
     case "cv-upload": uploadCv(); break;
     case "photo-upload": uploadPhoto(); break;
     case "logout": clearSession(); location.reload(); break;
+    case "toggle-pw": {
+      const input = document.getElementById(b.getAttribute("aria-controls"));
+      if (!input) break;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      b.textContent = show ? "Hide" : "Show";
+      b.setAttribute("aria-pressed", String(show));
+      b.setAttribute("aria-label", b.getAttribute("aria-label").replace(/^(Show|Hide)/, show ? "Hide" : "Show"));
+      input.focus();
+      break;
+    }
     case "gc-range": GC.days = Number(b.dataset.days); GC.data = null; loadVisitors(); break;
     case "gc-refresh": GC.data = null; loadVisitors(); break;
     case "gc-skip": setSkipOwnVisits(!skippingOwnVisits()); renderView(); break;
